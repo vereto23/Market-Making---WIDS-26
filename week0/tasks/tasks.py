@@ -17,7 +17,8 @@ def mid_price(bid, ask):
     Example: mid_price(400, 450) -> 425.0
     """
     # TODO
-    raise NotImplementedError("Task 1: write mid_price")
+    mid = (bid + ask) / 2
+    return mid
 
 
 def spread(bid, ask):
@@ -26,7 +27,9 @@ def spread(bid, ask):
     Example: spread(400, 450) -> 50
     """
     # TODO
-    raise NotImplementedError("Task 1: write spread")
+    spread = ask - bid
+    return spread
+
 
 
 # ---------- Task 2: a price simulator ----------
@@ -43,7 +46,11 @@ def random_walk(n_steps, start=100.0, step_size=1.0, seed=None):
     Example: random_walk(3, start=100) might give [100, 101, 100, 99]
     """
     # TODO
-    raise NotImplementedError("Task 2: write random_walk")
+    if n_steps < 0:
+        raise ValueError("n_steps must be non-negative")
+    rng = np.random.default_rng(seed)
+    steps = rng.choice([-step_size, step_size], size=n_steps)
+    return np.concatenate(([float(start)], float(start) + np.cumsum(steps)))
 
 
 # ---------- Task 3: your first market maker ----------
@@ -66,4 +73,21 @@ def simulate_market_maker(prices, half_spread, trade_prob, seed=None):
     Returns two NumPy arrays, each the same length as `prices`.
     """
     # TODO
-    raise NotImplementedError("Task 3: write simulate_market_maker")
+    prices = np.asarray(prices, dtype=float)
+    n = len(prices)
+    rng = np.random.default_rng(seed)
+    cash = inv = 0.0
+    pnl, inventory = np.zeros(n), np.zeros(n)
+
+    for t, p in enumerate(prices):
+        u = rng.random()
+        if u < trade_prob:
+            inv += 1.0
+            cash -= p - half_spread
+        elif u < 2 * trade_prob:
+            inv -= 1.0
+            cash += p + half_spread
+        inventory[t] = inv
+        pnl[t] = cash + inv * p
+
+    return pnl, inventory
